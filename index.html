@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বন্ধু আড্ডা</title>
+<meta name="claude:search" content="A Bengali clickable demo of a social study-and-fun app for friends. Try the study room, movie room, quiz, chat box and friend code screens. Four large colorful tiles on a dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ff;--card:#fff;--ink:#17204a;--line:#c9d3f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10152e;--card:#1b2246;--ink:#eef1ff;--line:#36407a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10152e;--card:#1b2246;--ink:#eef1ff;--line:#36407a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px 'Baloo Da 2',sans-serif}
+main{max-width:520px;margin:auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{margin:0;font-size:1.5rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{height:170px;font-size:1.6rem;color:#fff;border:0;border-radius:24px}
+.box{background:var(--card);border-radius:16px;padding:12px;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.row input{flex:1;min-width:0}
+.log{max-height:240px;overflow:auto}.log p{background:var(--bg);border-radius:12px;padding:6px 10px;margin:6px 0;overflow-wrap:anywhere}
+img,video{max-width:100%;border-radius:10px}a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<header><button onclick="go('add')" aria-label="বন্ধু যোগ করুন">➕</button><h1>Mahim Sakib</h1><button onclick="go('menu')" aria-label="মেনু">☰</button></header>
+<div id="view"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),V=$('view');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let code=load('code',null)||'AD-'+Math.random().toString(36).slice(2,7).toUpperCase();save('code',code);
+let friends=load('friends',['রিয়া (ডেমো)']);
+const chats={study:[],fun:[],chat:[]};
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+const back='<div class="row"><button onclick="go(\'home\')">‹ ড্যাশবোর্ড</button></div>';
+const chatBox=(k,media)=>`<div class="box"><b>চ্যাট</b><div class="log" id="log"></div><div class="row"><input id="msg" placeholder="মেসেজ লিখুন" onkeydown="if(event.key==='Enter')send('${k}')"><button onclick="send('${k}')">পাঠান</button></div>${media?`<div class="row"><label>ছবি বা ভিডিও দিন <input type="file" accept="image/*,video/*" onchange="share(this)"></label></div>`:''}</div>`;
+function draw(k){const l=$('log');l.innerHTML='';chats[k].forEach(m=>{const p=el('p','আপনি: '+(m.text||''));if(m.src){const n=el(m.video?'video':'img');n.src=m.src;n.controls=true;p.append(n)}l.append(p)});l.scrollTop=l.scrollHeight}
+function send(k){const t=$('msg').value.trim();if(!t)return;chats[k].push({text:t});$('msg').value='';draw(k)}
+function share(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{chats.chat.push({src:r.result,video:f.type.startsWith('video')});draw('chat')};r.readAsDataURL(f)}
+const linkBox=`<div class="row"><input id="link" placeholder="YouTube লিংক পেস্ট করুন"><button onclick="play()">চালু করুন</button></div><div id="player"></div>`;
+function play(){const m=$('link').value.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/),p=$('player');p.innerHTML='';if(!m){p.textContent='সঠিক YouTube লিংক দিন।';return}const a=el('a','▶ ভিডিওটি YouTube-এ খুলুন (ডেমোতে ভেতরে চলে না)');a.href='https://www.youtube.com/watch?v='+m[1];a.target='_blank';a.rel='noopener';p.append(a)}
+function calc(){const s=$('ex').value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/×/g,'*').replace(/÷/g,'/');let r='অঙ্কটি ঠিকভাবে লিখুন';if(/^[\d+\-*/().^\s]+$/.test(s))try{const v=Function('return '+s.replace(/\^/g,'**'))();if(Number.isFinite(v))r='উত্তর: '+ +v.toFixed(8)}catch(e){}$('ans').textContent=r}
+function quad(){const[a,b,c]=['a','b','c'].map(i=>parseFloat($(i).value));let r;if(!a||isNaN(b)||isNaN(c))r='a (শূন্য নয়), b, c দিন';else{const d=b*b-4*a*c,f=n=>+n.toFixed(4);r=d<0?`x = ${f(-b/2/a)} ± ${f(Math.sqrt(-d)/2/Math.abs(a))}i`:`x = ${f((-b+Math.sqrt(d))/2/a)}, ${f((-b-Math.sqrt(d))/2/a)}`}$('q').textContent=r}
+const Q=[['বাংলাদেশের রাজধানী কোনটি?',['ঢাকা','চট্টগ্রাম','খুলনা','সিলেট'],0],['৭ × ৮ = কত?',['৫৪','৫৬','৬৪','৪৮'],1],['সূর্যের সবচেয়ে কাছের গ্রহ?',['শুক্র','মঙ্গল','বুধ','পৃথিবী'],2],['পানির রাসায়নিক সংকেত?',['CO₂','O₂','NaCl','H₂O'],3]];
+let qi=0,me=0,bot=0,done=false,timer;
+function quiz(){clearTimeout(timer);done=false;const[q,o]=Q[qi];$('qz').innerHTML=`<b>আপনি: ${me} পয়েন্ট | রিয়া (ডেমো): ${bot} পয়েন্ট</b><h3>${q}</h3><div class="grid">${o.map((x,i)=>`<button onclick="pick(${i})">${x}</button>`).join('')}</div><p id="res">আগে উত্তর দিন!</p>`;timer=setTimeout(()=>finish(false),7000)}
+function pick(i){if(done)return;if(i===Q[qi][2])finish(true);else $('res').textContent='ভুল, আবার চেষ্টা করুন'}
+function finish(mine){if(done||!$('qz'))return;done=true;clearTimeout(timer);mine?me++:bot++;board();const[,o,a]=Q[qi];qi=(qi+1)%Q.length;$('qz').innerHTML=`<b>আপনি: ${me} পয়েন্ট | রিয়া (ডেমো): ${bot} পয়েন্ট</b><p>${mine?'আপনি আগে দিয়েছেন, +১':'রিয়া আগে দিয়েছে'}। সঠিক উত্তর: ${o[a]}</p><button onclick="quiz()">পরের প্রশ্ন</button>`}
+function addFriend(){const c=$('fc').value.trim().toUpperCase();if(!/^AD-[A-Z0-9]{5}$/.test(c)||c===code){$('fm').textContent='বন্ধুর সঠিক কোড দিন (যেমন AD-7K2PQ)';return}if(!friends.includes(c)){friends.push(c);save('friends',friends)}go('add')}
+function remove(i){friends.splice(i,1);save('friends',friends);go('menu')}
+let left=1500,rest=false,tick=null,vote=null;
+function clock(){if($('tm'))$('tm').textContent=(rest?'বিরতি ':'পড়া ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if($('tb'))$('tb').textContent=tick?'থামান':'শুরু করুন'}
+function study(){if(tick){clearInterval(tick);tick=null}else{let end=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){rest=!rest;left=rest?300:1500;end=Date.now()+left*1000}clock()},500)}clock()}
+function votes(){const b=$('vt');b.innerHTML='';['হরর','হলিউড','বলিউড'].forEach(n=>{const x=el('button',n+': '+((n==='হরর'?1:0)+(vote===n?1:0))+' ভোট'+(vote===n?' ✓':''));x.onclick=()=>{vote=n;votes()};b.append(x)})}
+function board(){const b=$('lb');if(!b)return;b.innerHTML='<b>লিডারবোর্ড</b>';[['আপনি',me],['রিয়া (ডেমো)',bot]].sort((x,y)=>y[1]-x[1]).forEach((p,i)=>b.append(el('p',(i+1)+'. '+p[0]+': '+p[1]+' পয়েন্ট')))}
+function go(s){clearTimeout(timer);const S={
+home:`<div class="grid">${[['study','📚 স্টাডি','#3858d6'],['fun','🎬 ফান','#c0307a'],['quiz','🏆 কুইজ','#b45a00'],['chat','💬 চ্যাট বক্স','#0b7d64']].map(t=>`<button class="tile" style="background:${t[2]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</div>`,
+study:`<h2>স্টাডি রুম</h2><div class="box"><b>স্টাডি টাইমার (২৫ মিনিট পড়া, ৫ মিনিট বিরতি)</b><div class="row"><b id="tm"></b><button id="tb" onclick="study()"></button></div></div>${linkBox}<div class="box"><b>অঙ্ক সমাধান</b><div class="row"><input id="ex" placeholder="(12+8)*3/4"><button onclick="calc()">হিসাব করুন</button></div><p id="ans"></p><b>দ্বিঘাত সমীকরণ ax²+bx+c=0</b><div class="row"><input id="a" placeholder="a"><input id="b" placeholder="b"><input id="c" placeholder="c"><button onclick="quad()">সমাধান</button></div><p id="q"></p></div>${chatBox('study')}`,
+fun:`<h2>মুভি রুম</h2><div class="row"><select aria-label="ধরন"><option>হরর</option><option>হলিউড</option><option>বলিউড</option></select></div><div class="box"><b>কোন মুভি দেখবেন? ভোট দিন</b><div class="row" id="vt"></div></div>${linkBox}${chatBox('fun')}`,
+quiz:'<h2>কুইজ</h2><div class="box" id="qz"></div><div class="box" id="lb"></div>',
+chat:`<h2>চ্যাট বক্স</h2>${chatBox('chat',true)}`,
+add:`<h2>বন্ধু যোগ করুন</h2><div class="box">আপনার কোড: <b>${code}</b><div class="row"><input id="fc" placeholder="বন্ধুর কোড"><button onclick="addFriend()">যোগ করুন</button></div><p id="fm"></p></div>`,
+menu:`<h2>মেনু</h2><div class="box"><b>প্রোফাইল</b><div class="row"><input id="nm" placeholder="আপনার নাম"><button onclick="save('name',$('nm').value);this.textContent='সেভ হয়েছে'">সেভ করুন</button></div></div><div class="box" id="fl"><b>বন্ধু তালিকা</b></div><div class="box"><b>নিরাপত্তার নিয়ম</b><p>শুধু চেনা বন্ধুকে কোড দিন। ঠিকানা, ফোন নম্বর বা পাসওয়ার্ড শেয়ার করবেন না। খারাপ কিছু দেখলে বন্ধুকে সরিয়ে দিন এবং বড় কাউকে জানান।</p></div>`};
+V.innerHTML=(s==='home'?'':back)+S[s];
+if(chats[s])draw(s);if(s==='quiz'){quiz();board()}if(s==='study')clock();if(s==='fun')votes();
+if(s==='menu'){$('nm').value=load('name','');friends.forEach((f,i)=>{const r=el('div',f+' ');r.className='row';const b=el('button','সরান');b.onclick=()=>remove(i);r.append(b);$('fl').append(r)})}}
+function gate(){if(load('ok',false))return go('home');V.innerHTML='<div class="box"><h2>এই অ্যাপ ১২ বছর বা তার বেশি বয়সীদের জন্য</h2><label>আপনার বয়স <input id="age" type="number" min="1"></label><div class="row"><button onclick="enter()">ঢুকুন</button></div><p id="gm"></p></div>';document.querySelector('header').style.visibility='hidden'}
+function enter(){if(+$('age').value>=12){save('ok',true);document.querySelector('header').style.visibility='';go('home')}else $('gm').textContent='দুঃখিত, এই অ্যাপ ১২ বছরের কম বয়সীদের জন্য নয়।'}
+gate();
+</script>
+</body>
+</html>
